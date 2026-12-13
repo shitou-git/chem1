@@ -64,6 +64,39 @@
 - 590 条反应全部配齐四段，文本已人工逐条核对，追求化学事实准确、无 AI 幻觉
 - 修改解释只需编辑 `explanations.json` 中对应 `id`，前端通过 `loadExplanation(id)` 读取，不经过任何网络请求
 
+## 演示动画
+
+初中 84 条反应全部有演示动画，**按需加载**：只有打开带演示的反应详情时，才会下载
+`ReactionAnimation` 这一个 chunk（约 11KB gzip），主包不含动画代码。
+
+配置不是一条条手写的，而是由 `src/data/animation/plan.ts` 从反应数据推导：
+
+- 依据条件与类型分到 8 个场景族：`combustion` 燃烧、`thermal` 加热分解、`solutionMix` 溶液混合、
+  `metalAcid` 金属与酸、`metalSalt` 金属与盐溶液、`oxideReduction` 高温还原、
+  `gasIntoSolution` 通气入液、`catalysis` 催化制气
+- 配色按物质查表（`CuO` 黑、`Fe₂O₃` 红棕、`Cu(OH)₂` 蓝、`FeSO₄` 浅绿…），没收录的退回默认灰
+- 讲解步骤由 `phenomenon` 拆句生成：准备 → 操作 → 现象（1~3 条）→ 结论
+- 少数场景不合适的反应在 `FAMILY_OVERRIDE` / `CAPTION_OVERRIDE` 里单独钉住
+
+渲染由 `src/components/animations/ReactionAnimation.tsx` 统一驱动（进度 0→1 控制全部画面，
+只有一个 rAF 循环，重播不会错位）。
+
+覆盖情况：
+
+| 场景 | 条数 | 典型反应 |
+| --- | --- | --- |
+| 溶液混合 | 30+ | CuSO₄ + NaOH（蓝色絮状沉淀）、Na₂CO₃ + HCl（大量气泡） |
+| 金属与酸 | 6 | Zn + HCl（气泡、锌粒渐溶） |
+| 金属与盐溶液 | 4 | Fe + CuSO₄（铁钉镀铜、溶液变浅绿） |
+| 燃烧 | 13 | Mg / Fe / S / P / C / H₂ / CO / CH₄ 各自的火焰颜色与产物 |
+| 加热分解 | 15 | KMnO₄（紫黑→绿）、CaCO₃（高温）、CuSO₄·5H₂O |
+| 高温还原 | 8 | CO / C 还原 Fe₂O₃、CuO、ZnO、PbO（石灰水变浑浊） |
+| 通气入液 | 9 | CO₂ 通入石灰水（变浑浊）、通入 NaOH（被吸收） |
+| 催化制气 | 2 | H₂O₂、KClO₃ 制 O₂ |
+
+新增动画：先看现有场景族能否覆盖，能覆盖就补一条物质配色/燃料参数；都不合适时才加新场景，
+并在 `plan.ts` 的 `classify` 里挂上判定规则。
+
 ## 本地开发
 
 ```bash
