@@ -876,7 +876,6 @@ const CAPTION_OVERRIDE: Record<string, string> = {
   "hydrolysis-fecl3-colloid": "向沸水中滴加 FeCl₃ 饱和溶液，制得红褐色胶体",
   "hydrolysis-al2so43-colloid": "加热促进 Al₂(SO₄)₃ 水解，生成氢氧化铝胶体",
   "industrial-hou-soda": "向饱和食盐水中先通 NH₃ 再通 CO₂，析出 NaHCO₃",
-  "f-si": "F₂ 与 SiO₂ 高温反应生成 SiF₄",
   "ag-br": "银器在溴蒸气中变暗，生成淡黄色 AgBr",
   "k2cr2o7-hcl-kcl-crcl3": "重铬酸钾与浓盐酸共热制氯气",
   "c-h2o-co-h2": "水蒸气通过炽热的炭层",
@@ -1066,7 +1065,6 @@ const DURATION = 10000;
  */
 const HIGH_FAMILY: Record<string, SceneKind> = {
   "organic-hcooh-silver-mirror": "solutionMix",
-  "f-si": "thermal",
   "k2cr2o7-hcl-kcl-crcl3": "reagent",
   "redox-mno2-hcl": "reagent",
   "fe-o-s": "reagent",
@@ -2208,7 +2206,6 @@ const THERMAL_SPECIAL: Record<
   "al-fe2o3-al2o3-fe": { glow: true, consumed: true, residue: "熔融铁（铁水）" },
   "al-mno2-al2o3-mn": { glow: true, consumed: true, residue: "熔融锰" },
   "nh4cl-caoh2-nh3-cacl2": { residue: "残留 CaCl₂" },
-  "f-si": { consumed: true, residue: "SiO₂ 被 HF 腐蚀消耗" },
   // 氢气还原金属氧化物：管壁出现水珠
   "h2-moo3-mo-h2o": { condensate: "#dcecf8", condensateLabel: "管壁水珠" },
   "h2-wo3-w-h2o": { condensate: "#dcecf8", condensateLabel: "管壁水珠" },
