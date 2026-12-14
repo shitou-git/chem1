@@ -2020,7 +2020,7 @@ function buildElectrolysis(r: ChemicalReaction, base: Base): ElectrolysisPlan {
 
 /** 反应物是两个固体时，画面显示的是混合粉末 */
 const MIXED_SOLID = new Set([
-  "fe-s", "cu-s", "zn-s", "na-s", "si-c", "ca-c",
+  "fe-s", "cu-s", "zn-s", "na-s", "mg-s", "si-c", "ca-c",
   "al-fe2o3-al2o3-fe", "al-mno2-al2o3-mn", "nh4cl-caoh2-nh3-cacl2",
 ]);
 
@@ -2136,6 +2136,9 @@ const SAMPLE_LABEL: Record<string, string> = {
   "cu-s": "铜粉 + 硫粉",
   "zn-s": "锌粉 + 硫粉",
   "na-s": "钠块 + 硫粉",
+  "mg-s": "镁粉 + 硫粉",
+  "pb-s": "铅粉 + 硫粉",
+  "ba-s": "钡块 + 硫粉",
   "si-c": "硅粉 + 碳粉",
   "ca-c": "钙块 + 碳粉",
   "ag-s": "银器",
@@ -2184,6 +2187,8 @@ const THERMAL_SPECIAL: Record<
   "fe-s": { glow: true, violent: true },
   "zn-s": { glow: true, violent: true },
   "na-s": { glow: true, violent: true },
+  // 镁与硫共热：剧烈化合，发白光并迸溅火星
+  "mg-s": { glow: true, violent: true },
   "si-c": { glow: true },
   "ca-c": { glow: true },
   // 钙与磷共热：剧烈化合，红热并迸溅火星
