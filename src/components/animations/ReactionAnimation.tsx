@@ -1278,6 +1278,10 @@ function ThermalStage({ plan, p }: { plan: ThermalPlan; p: number }) {
 
         {/* 爆炸：瞬间强闪光 */}
         {plan.explode && <Flash id={id} amount={0.9 * smooth(0.04, 0.12, p) * (1 - smooth(0.32, 0.48, p))} cy={solidY - 10} />}
+        {/* 剧烈化合（非爆炸）：反应中段透出一道柔和白光，表现放热发光 */}
+        {!plan.explode && plan.violent && (
+          <Flash id={id} amount={0.4 * smooth(0.2, 0.4, p) * (1 - smooth(0.6, 0.8, p))} cy={solidY - 10} />
+        )}
 
         {plan.gas &&
           !liquid &&
