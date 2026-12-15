@@ -45,19 +45,19 @@ export default function PeriodicTable({ highlightSymbol, onElementClick }: Perio
             className="element-info-panel paper-card-inset"
             style={{ gridColumn: "3 / 13", gridRow: "1 / 4", zIndex: 1 }}
           >
-            <p className="text-xs leading-relaxed text-ink">
+            <p className="text-sm leading-relaxed text-ink">
               <span className="font-semibold text-accent">基本信息：</span>
               原子序数 {activeElement.atomicNumber}；元素符号 {activeElement.symbol}；中文名 {activeElement.name}；分类 {GROUP_LABELS[activeElement.group]}；{activeInfo.basicInfo}
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-ink-soft">
+            <p className="mt-1 text-sm leading-relaxed text-ink-soft">
               <span className="font-semibold text-accent">发现者：</span>
               {activeInfo.discoverer}
             </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-ink-soft">
+            <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">
               <span className="font-semibold text-teal">用途：</span>
               {activeInfo.uses}
             </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-ink-soft">
+            <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">
               <span className="font-semibold text-gold">危险性：</span>
               {activeInfo.hazard}
             </p>
