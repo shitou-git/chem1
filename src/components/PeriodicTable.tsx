@@ -33,7 +33,7 @@ export default function PeriodicTable({ highlightSymbol, onElementClick }: Perio
   return (
     <div className="w-full overflow-x-auto paper-card p-3 md:p-4">
       <div
-        className="grid gap-1.5"
+        className="periodic-grid grid gap-1.5"
         style={{ gridTemplateColumns: "repeat(18, minmax(42px, 1fr))", minWidth: "840px" }}
       >
         {Array.from({ length: maxRow * 18 }, (_, i) => i).map((index) => {
