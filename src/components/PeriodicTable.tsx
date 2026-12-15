@@ -43,7 +43,7 @@ export default function PeriodicTable({ highlightSymbol, onElementClick }: Perio
         {activeElement && activeInfo && (
           <div
             className="element-info-panel paper-card-inset"
-            style={{ gridColumn: "3 / 13", gridRow: "1 / 4" }}
+            style={{ gridColumn: "3 / 13", gridRow: "1 / 4", zIndex: 1 }}
           >
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-sm font-semibold text-ink">
@@ -73,7 +73,12 @@ export default function PeriodicTable({ highlightSymbol, onElementClick }: Perio
           const element = ELEMENTS.find((e) => e.row === row && e.col === col);
 
           if (!element) {
-            return <div key={`empty-${row}-${col}`} />;
+            return (
+              <div
+                key={`empty-${row}-${col}`}
+                style={{ gridColumn: col, gridRow: row }}
+              />
+            );
           }
 
           const isSelected = selectedSymbols.includes(element.symbol);
@@ -86,7 +91,11 @@ export default function PeriodicTable({ highlightSymbol, onElementClick }: Perio
             selectedSymbols.length > 0 && !isSelected && !isReactive;
 
           return (
-            <div key={element.symbol} className="relative flex items-center justify-center">
+            <div
+              key={element.symbol}
+              className="relative flex items-center justify-center"
+              style={{ gridColumn: col, gridRow: row }}
+            >
               <ElementCard
                 element={element}
                 isSelected={isSelected || (currentReactions.length > 0 && isProduct) || isHighlighted}
