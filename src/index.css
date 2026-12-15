@@ -424,7 +424,7 @@
     opacity: 0.2;
   }
 
-  /* PC 端元素卡片：两行排列（序号+符号 / 汉字），首行贴近顶边；移动端保持原样 */
+  /* PC 端元素卡片：两行排列（序号+符号 / 汉字），正方形卡片；移动端保持原样 */
   @media (min-width: 768px) {
     .periodic-grid {
       gap: 2px;
@@ -436,12 +436,12 @@
       justify-content: center;
       align-content: start;
       align-items: center;
-      column-gap: 3px;
-      row-gap: 2px;
+      column-gap: 8px;
+      row-gap: 1px;
       width: 100%;
       min-width: 0;
-      min-height: 50px;
-      padding: 2px 0 4px;
+      aspect-ratio: 1 / 1;
+      padding: 2px 0 3px;
     }
 
     .periodic-grid .element-card-number {
@@ -462,7 +462,7 @@
       grid-column: 1 / -1;
       margin-top: 0;
       text-align: center;
-      font-size: 15px;
+      font-size: 20px;
       line-height: 1.1;
     }
   }
