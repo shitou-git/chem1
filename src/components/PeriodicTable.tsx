@@ -42,7 +42,7 @@ export default function PeriodicTable({ highlightSymbol, onElementClick }: Perio
       >
         {activeElement && activeInfo && (
           <div
-            className="element-info-panel paper-card-inset"
+            className="element-info-panel"
             style={{ gridColumn: "3 / 13", gridRow: "1 / 4", zIndex: 1 }}
           >
             <p className="text-sm leading-relaxed text-ink">
