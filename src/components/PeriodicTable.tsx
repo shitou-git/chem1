@@ -1,5 +1,6 @@
 import { useRef, useEffect } from "react";
 import { ELEMENTS } from "@/data/elements";
+import { ELEMENT_INFO } from "@/data/elementInfo";
 import { useChemStore } from "@/store/chemStore";
 import ElementCard from "./ElementCard";
 
@@ -19,6 +20,9 @@ export default function PeriodicTable({ highlightSymbol, onElementClick }: Perio
   );
 
   const maxRow = Math.max(...ELEMENTS.map((e) => e.row));
+  // 选择多个元素时，只展示第一个元素的档案
+  const activeElement = selectedElements[0];
+  const activeInfo = activeElement ? ELEMENT_INFO[activeElement.symbol] : undefined;
 
   useEffect(() => {
     if (highlightSymbol && refs.current[highlightSymbol]) {
@@ -36,6 +40,33 @@ export default function PeriodicTable({ highlightSymbol, onElementClick }: Perio
         className="periodic-grid grid gap-1.5"
         style={{ gridTemplateColumns: "repeat(18, minmax(42px, 1fr))", minWidth: "840px" }}
       >
+        {activeElement && activeInfo && (
+          <div
+            className="element-info-panel paper-card-inset"
+            style={{ gridColumn: "3 / 13", gridRow: "1 / 4" }}
+          >
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-sm font-semibold text-ink">
+                {activeElement.name} · {activeElement.symbol}
+              </span>
+              <span className="font-mono text-[10px] text-ink-faint">
+                No. {activeElement.atomicNumber}
+              </span>
+            </div>
+            <p className="mt-1 text-xs leading-relaxed text-ink-soft">
+              <span className="font-semibold text-accent">发现者：</span>
+              {activeInfo.discoverer}
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-ink-soft">
+              <span className="font-semibold text-teal">用途：</span>
+              {activeInfo.uses}
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-ink-soft">
+              <span className="font-semibold text-gold">危险性：</span>
+              {activeInfo.hazard}
+            </p>
+          </div>
+        )}
         {Array.from({ length: maxRow * 18 }, (_, i) => i).map((index) => {
           const row = Math.floor(index / 18) + 1;
           const col = (index % 18) + 1;
