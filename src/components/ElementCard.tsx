@@ -39,7 +39,7 @@ const ElementCard = forwardRef<HTMLButtonElement, ElementCardProps>(
       >
         <span
           className={cn(
-            "absolute left-1 top-0.5 font-mono text-ink-faint",
+            "element-card-number absolute left-1 top-0.5 font-mono text-ink-faint",
             size === "md" ? "text-[9px]" : "text-[8px]"
           )}
         >
@@ -47,7 +47,7 @@ const ElementCard = forwardRef<HTMLButtonElement, ElementCardProps>(
         </span>
         <span
           className={cn(
-            "font-mono font-bold leading-none mt-2",
+            "element-card-symbol font-mono font-bold leading-none mt-2",
             size === "md" ? "text-sm" : "text-xs"
           )}
         >
@@ -55,7 +55,7 @@ const ElementCard = forwardRef<HTMLButtonElement, ElementCardProps>(
         </span>
         <span
           className={cn(
-            "mt-0.5 text-ink-soft",
+            "element-card-name mt-0.5 text-ink-soft",
             size === "md" ? "text-[10px]" : "text-[9px]"
           )}
         >
