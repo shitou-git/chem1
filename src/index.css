@@ -424,13 +424,20 @@
     opacity: 0.2;
   }
 
-  /* PC 端元素卡片：序号/符号/汉字三行紧凑排布，卡片填满网格单元以缩小视觉间距；移动端保持原样 */
+  /* PC 端元素卡片：两行排列（序号+符号 / 汉字），卡片填满网格单元以缩小视觉间距；移动端保持原样 */
   @media (min-width: 768px) {
     .periodic-grid {
       gap: 2px;
     }
 
     .periodic-grid .element-tile {
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: center;
+      align-content: center;
+      align-items: center;
+      column-gap: 3px;
+      row-gap: 2px;
       width: 100%;
       min-width: 0;
       min-height: 56px;
@@ -439,20 +446,22 @@
 
     .periodic-grid .element-card-number {
       position: static;
-      align-self: center;
-      margin-left: 0;
+      justify-self: end;
       font-size: 10px;
       line-height: 1;
     }
 
     .periodic-grid .element-card-symbol {
-      margin-top: 3px;
+      margin-top: 0;
+      justify-self: start;
       font-size: 16px;
       line-height: 1;
     }
 
     .periodic-grid .element-card-name {
-      margin-top: 3px;
+      grid-column: 1 / -1;
+      margin-top: 0;
+      text-align: center;
       font-size: 12px;
       line-height: 1;
     }
