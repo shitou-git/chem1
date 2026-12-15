@@ -424,6 +424,33 @@
     opacity: 0.2;
   }
 
+  /* PC 端元素卡片：字号放大、列间距收紧；移动端保持原样 */
+  @media (min-width: 768px) {
+    .periodic-grid {
+      gap: 3px;
+    }
+
+    .periodic-grid .element-tile {
+      min-width: 50px;
+      min-height: 54px;
+      padding: 4px 2px;
+    }
+
+    .periodic-grid .element-card-number {
+      font-size: 11px;
+    }
+
+    .periodic-grid .element-card-symbol {
+      margin-top: 7px;
+      font-size: 16px;
+    }
+
+    .periodic-grid .element-card-name {
+      margin-top: 2px;
+      font-size: 13px;
+    }
+  }
+
   /* ---- 状态条 ---- */
   .status-note {
     border-left: 3px solid var(--color-rule-strong);
