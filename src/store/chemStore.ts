@@ -57,9 +57,6 @@ export const useChemStore = create<ChemState>()(
           const exists = state.selectedElements.some((e) => e.symbol === el.symbol);
           if (exists) {
             return { selectedElements: state.selectedElements.filter((e) => e.symbol !== el.symbol) };
-          } else if (state.selectedElements.length >= 2) {
-            // 一次最多选择两个元素：先移除最早选择的，再加入当前元素
-            return { selectedElements: [...state.selectedElements.slice(-1), el] };
           } else {
             return { selectedElements: [...state.selectedElements, el] };
           }
