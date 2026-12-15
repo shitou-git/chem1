@@ -468,6 +468,13 @@
     }
   }
 
+  /* 选中元素的档案面板：占据周期表顶部空白区 */
+  .element-info-panel {
+    align-self: stretch;
+    padding: 10px 14px;
+    overflow: hidden;
+  }
+
   /* ---- 状态条 ---- */
   .status-note {
     border-left: 3px solid var(--color-rule-strong);
