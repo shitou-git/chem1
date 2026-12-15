@@ -1,5 +1,5 @@
 import { useRef, useEffect } from "react";
-import { ELEMENTS } from "@/data/elements";
+import { ELEMENTS, GROUP_LABELS } from "@/data/elements";
 import { ELEMENT_INFO } from "@/data/elementInfo";
 import { useChemStore } from "@/store/chemStore";
 import ElementCard from "./ElementCard";
@@ -45,14 +45,10 @@ export default function PeriodicTable({ highlightSymbol, onElementClick }: Perio
             className="element-info-panel paper-card-inset"
             style={{ gridColumn: "3 / 13", gridRow: "1 / 4", zIndex: 1 }}
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-sm font-semibold text-ink">
-                {activeElement.name} · {activeElement.symbol}
-              </span>
-              <span className="font-mono text-[10px] text-ink-faint">
-                No. {activeElement.atomicNumber}
-              </span>
-            </div>
+            <p className="text-xs leading-relaxed text-ink">
+              <span className="font-semibold text-accent">基本信息：</span>
+              原子序数 {activeElement.atomicNumber}；元素符号 {activeElement.symbol}；中文名 {activeElement.name}；分类 {GROUP_LABELS[activeElement.group]}；{activeInfo.basicInfo}
+            </p>
             <p className="mt-1 text-xs leading-relaxed text-ink-soft">
               <span className="font-semibold text-accent">发现者：</span>
               {activeInfo.discoverer}
