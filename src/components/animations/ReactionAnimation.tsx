@@ -637,24 +637,49 @@ function GasJarStage({ plan, p }: { plan: GasJarPlan; p: number }) {
           );
         })()}
 
-        {/* 反应后留在瓶底的液体（PCl₃ 无色液体等） */}
+        {/* 反应后留在瓶底的液体（PCl₃ 无色液体等），渐入 */}
         {plan.liquidResidue && (
-          <g opacity={smooth(0.5, 0.85, p)}>
-            <ellipse cx="240" cy="251" rx="40" ry="7" fill={plan.liquidResidue.color} opacity="0.9" />
-            <ellipse cx="232" cy="249" rx="20" ry="3" fill="#ffffff" opacity="0.25" />
+          <g opacity={smooth(0.45, 0.85, p)}>
+            <ellipse cx="240" cy="253.5" rx="47" ry="11" fill={mixColor(plan.liquidResidue.color, "#04070f", 0.32)} opacity="0.9" />
+            <ellipse cx="240" cy="251.5" rx="44" ry="8.5" fill={plan.liquidResidue.color} stroke={mixColor(plan.liquidResidue.color, "#04070f", 0.55)} strokeWidth="1" opacity="0.9" />
+            <ellipse cx="240" cy="249.5" rx="39" ry="3.2" fill="#ffffff" opacity="0.2" />
+            <ellipse cx="232" cy="248.5" rx="14" ry="1.8" fill="#ffffff" opacity="0.28" />
           </g>
         )}
 
-        {/* 反应前放在瓶底的固体样品（PCl₅ 白色固体），随分解逐渐减少 */}
+        {/* 反应前瓶底液体样品（PCl₃ 无色液体），随分解逐渐减少 */}
+        {plan.initialLiquid && (() => {
+          const liq = plan.initialLiquid!;
+          const remain = 1 - smooth(0.3, 0.75, p);
+          if (remain <= 0.01) return null;
+          const s = 0.55 + 0.45 * remain;
+          return (
+            <g opacity={remain}>
+              <ellipse cx="240" cy="253.5" rx={47 * s} ry={11 * s} fill={mixColor(liq.color, "#04070f", 0.32)} opacity="0.9" />
+              <ellipse cx="240" cy="251.5" rx={44 * s} ry={8.5 * s} fill={liq.color} stroke={mixColor(liq.color, "#04070f", 0.55)} strokeWidth="1" opacity="0.9" />
+              <ellipse cx="240" cy="249.5" rx={38 * s} ry={3.2} fill="#ffffff" opacity="0.22" />
+            </g>
+          );
+        })()}
+
+        {/* 反应前瓶底固体堆积（PCl₅ 白色固体），随分解塌陷融化成液体 */}
         {plan.initialSolid && (() => {
           const solid = plan.initialSolid!;
           const remain = 1 - smooth(0.35, 0.8, p);
           if (remain <= 0.01) return null;
+          const s = 0.5 + 0.5 * remain;
           return (
             <g opacity={remain}>
-              <ellipse cx="240" cy="250" rx={34 * (0.5 + 0.5 * remain)} ry={9 * (0.5 + 0.5 * remain)} fill={solid.color} opacity="0.95" />
-              <ellipse cx="230" cy="246" rx="12 * remain" ry="5" fill={lighten(solid.color, 0.15)} opacity="0.8" />
-              <ellipse cx="252" cy="247" rx="9 * remain" ry="4" fill={lighten(solid.color, 0.05)} opacity="0.7" />
+              {/* 堆底 */}
+              <ellipse cx="240" cy="250" rx={36 * s} ry={8 * s} fill={solid.color} opacity="0.95" />
+              {/* 中堆 */}
+              <ellipse cx="238" cy="245" rx={23 * s} ry={6.5 * s} fill={lighten(solid.color, 0.08)} opacity="0.92" />
+              {/* 顶堆 */}
+              <ellipse cx="241" cy="239" rx={12 * s} ry={5 * s} fill={lighten(solid.color, 0.16)} opacity="0.92" />
+              {/* 散落颗粒 */}
+              <circle cx="222" cy="249" r={2.4 * s} fill={solid.color} opacity="0.85" />
+              <circle cx="258" cy="250" r={2 * s} fill={lighten(solid.color, 0.1)} opacity="0.8" />
+              <circle cx="248" cy="244" r={1.6 * s} fill={solid.color} opacity="0.8" />
             </g>
           );
         })()}
