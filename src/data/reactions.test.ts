@@ -48,13 +48,14 @@ describe("findReactiveSymbols", () => {
     expect(result).toContain("O");
   });
 
-  it("should keep highlighting around the first element and not accumulate", () => {
-    // 高亮只围绕第一个选中的元素，后续多选不再叠加，避免满屏高亮
+  it("多选后只保留能复用多个已选单质、只差一个元素的候选，不再围绕首元素累积", () => {
+    // 单选 O 时列出其单质伙伴；多选 H、Ca 后已凑成水/无只差一个的单质反应，应收敛为空
     const firstOnly = findReactiveSymbols(["O"]).sort();
     const afterSecond = findReactiveSymbols(["O", "H"]).sort();
     const afterThird = findReactiveSymbols(["O", "H", "Ca"]).sort();
-    expect(afterSecond).toEqual(firstOnly);
-    expect(afterThird).toEqual(firstOnly);
+    expect(afterSecond).toEqual([]);
+    expect(afterThird).toEqual([]);
+    expect(afterSecond).not.toEqual(firstOnly);
   });
 
   it("should find missing element for water formation", () => {
