@@ -116,13 +116,6 @@ export default function Home() {
     const element = ELEMENTS.find((e) => e.symbol === symbol);
     if (!element) return;
 
-    if (selectedElements.length > 0) {
-      const isSelected = selectedSymbols.includes(symbol);
-      if (!isSelected && !reactiveSymbols.includes(symbol)) {
-        return;
-      }
-    }
-
     toggleElement(element);
   };
 
