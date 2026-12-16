@@ -254,6 +254,10 @@ export interface GasJarPlan extends BasePlan {
   condensateLabel: string | null;
   /** 瓶底/瓶壁析出的固体（硫、炭黑等） */
   deposit: { label: string; color: string } | null;
+  /** 反应开始前放在瓶底的固体样品（如 PCl₅ 白色固体），随反应逐渐减少 */
+  initialSolid: { label: string; color: string } | null;
+  /** 反应后留在瓶底的液体（如 PCl₃ 无色液体） */
+  liquidResidue: { label: string; color: string } | null;
   /** 瓶口逸出的气体在空气中变色（NO 遇空气变红棕） */
   plume: "brown" | "white" | null;
   catalystLabel: string | null;
@@ -1515,6 +1519,8 @@ interface JarSpec {
   condensateLabel?: string | null;
   deposit?: { label: string; color: string };
   plume?: "brown" | "white" | null;
+  initialSolid?: { label: string; color: string };
+  liquidResidue?: { label: string; color: string };
   catalystLabel?: string | null;
   note: string;
 }
@@ -1574,6 +1580,8 @@ const JAR_SPEC: Record<string, JarSpec> = {
     before: { color: null, name: "白色固体" },
     after: { color: "#b9d356", name: "黄绿色 Cl₂" },
     mode: "heat",
+    initialSolid: { label: "PCl₅ 白色固体", color: "#f4f7fa" },
+    liquidResidue: { label: "PCl₃ 无色液体", color: "#eef4f7" },
     note: "PCl₅ 受热分解，放出黄绿色氯气",
   },
   "phet-so2-h2-redox": {
@@ -1748,6 +1756,8 @@ function buildGasJar(r: ChemicalReaction, base: Base): GasJarPlan {
     condensate: spec.condensate ?? null,
     condensateLabel: spec.condensateLabel ?? null,
     deposit: spec.deposit ?? null,
+    initialSolid: spec.initialSolid ?? null,
+    liquidResidue: spec.liquidResidue ?? null,
     plume: spec.plume ?? null,
     catalystLabel: spec.catalystLabel ?? null,
     note: spec.note,
