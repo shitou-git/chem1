@@ -81,26 +81,37 @@ if (!reactionsValidation.success) {
 
 
 /**
- * 找出"能和第一个已选元素发生反应"的元素符号。
- * 高亮始终围绕第一个选中的元素计算，后续多选不再叠加新的高亮，
- * 避免越选越多导致满屏高亮。
+ * 找出可继续选择的元素：存在某条单质间反应，其反应物中除已选元素外
+ * 恰好只差这一个元素（其余都已选齐）。选中该元素后即可凑成这条反应。
+ * 仅统计左侧反应物均为单质的反应；复分解、氧化物/酸/盐等化合物参与的反应
+ * 不参与元素高亮，避免把含某元素的化合物误当成该元素已选中而带出无关伙伴。
  */
 export function findReactiveSymbols(selectedSymbols: string[]): string[] {
   if (selectedSymbols.length === 0) {
     return [];
   }
 
-  const focus = selectedSymbols[0];
+  const selected = new Set(selectedSymbols);
   const partners = new Set<string>();
 
   REACTIONS.forEach((r) => {
-    const reactantSet = new Set(r.reactants);
-    if (!reactantSet.has(focus)) return;
+    const { left } = equationSides(r.equation);
+    // 左侧每个反应物都只含一种元素、且不带离子电荷，才视为单质间反应；
+    // 含 ⁺/⁻ 的离子（如 H⁺）不算单质，避免离子方程式误纳伙伴元素
+    const isElemental =
+      left.length > 0 &&
+      left.every((sub) => !/[+⁺-⁻]/.test(sub) && formulaElements(sub).length === 1);
+    if (!isElemental) return;
 
-    // 只看二元反应：反应物恰好是「第一个元素 + 另一个元素」
-    const others = r.reactants.filter((s) => s !== focus);
-    if (others.length === 1) {
-      partners.add(others[0]);
+    // 该反应涉及的已选元素
+    const involved = r.reactants.filter((s) => selected.has(s));
+    if (involved.length === 0) return;
+    // 多选时，反应至少要复用两个已选元素；只沾单个已选元素的伙伴反应不参与高亮
+    if (selected.size >= 2 && involved.length < 2) return;
+    const missing = r.reactants.filter((s) => !selected.has(s));
+    // 反应已选齐（缺 0 个）无需再补；缺 2 个及以上说明还差多个，暂不高亮
+    if (missing.length === 1) {
+      partners.add(missing[0]);
     }
   });
 
