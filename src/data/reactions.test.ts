@@ -41,11 +41,20 @@ describe("findReactiveSymbols", () => {
     expect(result).toContain("S");
   });
 
-  it("should find elements that can react with carbon and oxygen (forming compounds)", () => {
-    const result = findReactiveSymbols(["C", "O"]);
+  it("should find elements that can react with carbon", () => {
+    const result = findReactiveSymbols(["C"]);
     expect(result.length).toBeGreaterThan(0);
     expect(result).toContain("Ca");
-    expect(result).toContain("Mg");
+    expect(result).toContain("O");
+  });
+
+  it("should keep highlighting around the first element and not accumulate", () => {
+    // 高亮只围绕第一个选中的元素，后续多选不再叠加，避免满屏高亮
+    const firstOnly = findReactiveSymbols(["O"]).sort();
+    const afterSecond = findReactiveSymbols(["O", "H"]).sort();
+    const afterThird = findReactiveSymbols(["O", "H", "Ca"]).sort();
+    expect(afterSecond).toEqual(firstOnly);
+    expect(afterThird).toEqual(firstOnly);
   });
 
   it("should find missing element for water formation", () => {
@@ -64,6 +73,16 @@ describe("findCompoundReactiveSymbols", () => {
   it("should find elements that can react with H-O compound", () => {
     const result = findCompoundReactiveSymbols(["H", "O"]);
     expect(result).toBeDefined();
+  });
+
+  it("should differ from element mode once a compound can be formed", () => {
+    const element = findReactiveSymbols(["H", "O"]).sort();
+    const compound = findCompoundReactiveSymbols(["H", "O"]).sort();
+    // 链式模式基于"H₂O 作为反应物"的下一步反应，高亮集合应与元素模式不同
+    expect(compound).not.toEqual(element);
+    // 水参与的经典反应：Ca + H₂O、Cl₂ + H₂O 等，链式模式应能带出这些元素
+    expect(compound).toContain("Ca");
+    expect(compound).toContain("Cl");
   });
 });
 
