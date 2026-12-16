@@ -81,37 +81,131 @@ if (!reactionsValidation.success) {
 
 
 /**
- * 找出"再选一个元素就能触发反应"的元素符号
- * 即：已选元素都是某反应的部分反应物，且该反应只差一个元素就能完全匹配
+ * 找出"能和第一个已选元素发生反应"的元素符号。
+ * 高亮始终围绕第一个选中的元素计算，后续多选不再叠加新的高亮，
+ * 避免越选越多导致满屏高亮。
  */
 export function findReactiveSymbols(selectedSymbols: string[]): string[] {
   if (selectedSymbols.length === 0) {
     return [];
   }
-  
-  const set = new Set(selectedSymbols);
+
+  const focus = selectedSymbols[0];
   const partners = new Set<string>();
 
   REACTIONS.forEach((r) => {
     const reactantSet = new Set(r.reactants);
-    const hasSelected = selectedSymbols.every((s) => reactantSet.has(s));
-    if (!hasSelected) return;
+    if (!reactantSet.has(focus)) return;
 
-    const missing = r.reactants.filter((s) => !set.has(s));
-    if (missing.length === 1) {
-      partners.add(missing[0]);
+    // 只看二元反应：反应物恰好是「第一个元素 + 另一个元素」
+    const others = r.reactants.filter((s) => s !== focus);
+    if (others.length === 1) {
+      partners.add(others[0]);
     }
   });
 
   return Array.from(partners);
 }
 
+/** 单个物质：去系数/状态/上下标/箭头符号，保留元素大小写（区分 CO 与 Co） */
+function cleanFormula(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^\d+/, "")
+    .replace(/[↑↓]/g, "")
+    .replace(/\((?:浓|稀|熔融|s|l|g|aq)\)/gi, "")
+    .replace(/[₀-₉]/g, (ch) => SUBSCRIPT_MAP[ch] ?? ch)
+    .replace(/[⁰-⁹⁺⁻]/g, (ch) => SUPERSCRIPT_MAP[ch] ?? ch)
+    .replace(/\s+/g, "");
+}
+
+/** 归一化匹配 key（小写） */
+function formulaKey(raw: string): string {
+  return cleanFormula(raw).toLowerCase();
+}
+
+/** 从单个化学式提取元素符号集合（大小写敏感） */
+function formulaElements(raw: string): string[] {
+  const f = cleanFormula(raw).replace(/[0-9]/g, "");
+  const out: string[] = [];
+  let i = 0;
+  while (i < f.length) {
+    const ch = f[i];
+    if (/[A-Z]/.test(ch)) {
+      let j = i + 1;
+      while (j < f.length && /[a-z]/.test(f[j])) j++;
+      out.push(f.slice(i, j));
+      i = j;
+    } else {
+      i++;
+    }
+  }
+  return out;
+}
+
+/** 拆分方程式左右两侧的物质（无法识别箭头时返回空） */
+function equationSides(equation: string): { left: string[]; right: string[] } {
+  const arrow = equation.includes("→")
+    ? "→"
+    : equation.includes("⇌")
+      ? "⇌"
+      : equation.includes("=")
+        ? "="
+        : "";
+  if (!arrow) return { left: [], right: [] };
+  const idx = equation.indexOf(arrow);
+  const split = (side: string) =>
+    side.split("+").map(cleanFormula).filter(Boolean);
+  return {
+    left: split(equation.slice(0, idx)),
+    right: split(equation.slice(idx + arrow.length)),
+  };
+}
+
 /**
- * 化合物模式下的高亮元素：与元素模式同一套规则（已选符号都是某反应的部分反应物、
- * 且只差一个元素即可完全匹配）。保留独立导出，便于两条高亮链路各自命名。
+ * 化合物链式模式下的高亮元素。
+ * 与元素模式（findReactiveSymbols：找"再补一个元素即可凑成一条反应"的元素）语义不同：
+ *   1. 先找出"恰好由已选元素构成"的反应所生成的多元素化合物（即已形成的化合物）；
+ *   2. 再找出以该化合物为反应物的反应，把这些反应里除已选元素外的元素作为高亮。
+ * 体现"元素 → 化合物 → 更复杂化合物"的链式认知。
  */
 export function findCompoundReactiveSymbols(selectedSymbols: string[]): string[] {
-  return findReactiveSymbols(selectedSymbols);
+  // 尚未形成化合物（少于两个元素）时，回退到元素模式，用普通高亮引导下一步选择
+  if (selectedSymbols.length < 2) return findReactiveSymbols(selectedSymbols);
+  const selected = new Set(selectedSymbols);
+
+  // 第一步：确定已选元素形成的化合物
+  const compounds = new Set<string>();
+  REACTIONS.forEach((r) => {
+    const reactantSet = new Set(r.reactants);
+    if (
+      reactantSet.size !== selected.size ||
+      !Array.from(reactantSet).every((s) => selected.has(s))
+    ) {
+      return;
+    }
+    const { right } = equationSides(r.equation);
+    right.forEach((substance) => {
+      const uniq = new Set(formulaElements(substance));
+      if (uniq.size >= 2 && Array.from(uniq).every((s) => selected.has(s))) {
+        compounds.add(formulaKey(substance));
+      }
+    });
+  });
+
+  if (compounds.size === 0) return [];
+
+  // 第二步：找出能与该化合物继续反应的元素
+  const partners = new Set<string>();
+  REACTIONS.forEach((r) => {
+    const { left } = equationSides(r.equation);
+    if (!left.some((substance) => compounds.has(formulaKey(substance)))) return;
+    r.reactants.forEach((s) => {
+      if (!selected.has(s)) partners.add(s);
+    });
+  });
+
+  return Array.from(partners);
 }
 
 export function findReactions(selectedSymbols: string[]): ChemicalReaction[] {
