@@ -10,14 +10,11 @@ interface PeriodicTableProps {
 }
 
 export default function PeriodicTable({ highlightSymbol, onElementClick }: PeriodicTableProps) {
-  const { selectedElements, reactiveSymbols, currentReactions } = useChemStore();
+  const { selectedElements, reactiveSymbols } = useChemStore();
 
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const selectedSymbols = selectedElements.map((e) => e.symbol);
-  const reactionReactantSymbols = new Set(
-    currentReactions.flatMap((r) => r.reactants)
-  );
 
   const maxRow = Math.max(...ELEMENTS.map((e) => e.row));
   // 选择多个元素时，只展示第一个元素的档案
@@ -79,12 +76,11 @@ export default function PeriodicTable({ highlightSymbol, onElementClick }: Perio
 
           const isSelected = selectedSymbols.includes(element.symbol);
           const isReactive = reactiveSymbols.includes(element.symbol);
-          const isProduct = reactionReactantSymbols.has(element.symbol);
           const isHighlighted = highlightSymbol === element.symbol;
           const isDimmed =
-            selectedSymbols.length > 0 && !isSelected && !isReactive && !isProduct;
-          const isDisabled =
             selectedSymbols.length > 0 && !isSelected && !isReactive;
+          // 不强制禁用：非推荐元素保持可点，避免多选收敛后无法继续尝试；仅靠置灰/发光区分推荐度
+          const isDisabled = false;
 
           return (
             <div
@@ -94,7 +90,7 @@ export default function PeriodicTable({ highlightSymbol, onElementClick }: Perio
             >
               <ElementCard
                 element={element}
-                isSelected={isSelected || (currentReactions.length > 0 && isProduct) || isHighlighted}
+                isSelected={isSelected || isHighlighted}
                 isReactive={isReactive}
                 isDimmed={isDimmed}
                 disabled={isDisabled}
