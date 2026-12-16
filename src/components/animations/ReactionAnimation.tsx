@@ -637,6 +637,28 @@ function GasJarStage({ plan, p }: { plan: GasJarPlan; p: number }) {
           );
         })()}
 
+        {/* 反应后留在瓶底的液体（PCl₃ 无色液体等） */}
+        {plan.liquidResidue && (
+          <g opacity={smooth(0.5, 0.85, p)}>
+            <ellipse cx="240" cy="251" rx="40" ry="7" fill={plan.liquidResidue.color} opacity="0.9" />
+            <ellipse cx="232" cy="249" rx="20" ry="3" fill="#ffffff" opacity="0.25" />
+          </g>
+        )}
+
+        {/* 反应前放在瓶底的固体样品（PCl₅ 白色固体），随分解逐渐减少 */}
+        {plan.initialSolid && (() => {
+          const solid = plan.initialSolid!;
+          const remain = 1 - smooth(0.35, 0.8, p);
+          if (remain <= 0.01) return null;
+          return (
+            <g opacity={remain}>
+              <ellipse cx="240" cy="250" rx={34 * (0.5 + 0.5 * remain)} ry={9 * (0.5 + 0.5 * remain)} fill={solid.color} opacity="0.95" />
+              <ellipse cx="230" cy="246" rx="12 * remain" ry="5" fill={lighten(solid.color, 0.15)} opacity="0.8" />
+              <ellipse cx="252" cy="247" rx="9 * remain" ry="4" fill={lighten(solid.color, 0.05)} opacity="0.7" />
+            </g>
+          );
+        })()}
+
         {/* 气体从瓶内向外扩散（NO 逸出遇空气变红棕） */}
         {plan.mode === "static" && plan.colorAfter && (
           <g opacity={t}>
