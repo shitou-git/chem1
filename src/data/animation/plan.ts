@@ -256,6 +256,8 @@ export interface GasJarPlan extends BasePlan {
   deposit: { label: string; color: string } | null;
   /** 反应开始前放在瓶底的固体样品（如 PCl₅ 白色固体），随反应逐渐减少 */
   initialSolid: { label: string; color: string } | null;
+  /** 反应开始前放在瓶底的液体样品（如 PCl₃ 无色液体），随反应逐渐减少 */
+  initialLiquid: { label: string; color: string } | null;
   /** 反应后留在瓶底的液体（如 PCl₃ 无色液体） */
   liquidResidue: { label: string; color: string } | null;
   /** 瓶口逸出的气体在空气中变色（NO 遇空气变红棕） */
@@ -1520,6 +1522,7 @@ interface JarSpec {
   deposit?: { label: string; color: string };
   plume?: "brown" | "white" | null;
   initialSolid?: { label: string; color: string };
+  initialLiquid?: { label: string; color: string };
   liquidResidue?: { label: string; color: string };
   catalystLabel?: string | null;
   note: string;
@@ -1581,7 +1584,7 @@ const JAR_SPEC: Record<string, JarSpec> = {
     after: { color: "#b9d356", name: "黄绿色 Cl₂" },
     mode: "heat",
     initialSolid: { label: "PCl₅ 白色固体", color: "#f4f7fa" },
-    liquidResidue: { label: "PCl₃ 无色液体", color: "#eef4f7" },
+    liquidResidue: { label: "PCl₃ 无色液体", color: "#dceaf3" },
     note: "PCl₅ 受热分解，放出黄绿色氯气",
   },
   "phet-so2-h2-redox": {
@@ -1604,9 +1607,11 @@ const JAR_SPEC: Record<string, JarSpec> = {
   },
   "phet-pcl3-decomp": {
     gasLabel: "PCl₃",
-    before: { color: null, name: "无色" },
+    before: { color: null, name: "无色液体" },
     after: { color: "#b9d356", name: "黄绿色" },
     mode: "heat",
+    initialLiquid: { label: "PCl₃ 无色液体", color: "#dceaf3" },
+    deposit: { label: "磷固体", color: "#8a4a2a" },
     catalystLabel: null,
     condensate: null,
     condensateLabel: null,
@@ -1674,7 +1679,7 @@ const JAR_SPEC: Record<string, JarSpec> = {
   "nh3-hcl-nh4cl": {
     gasLabel: "NH₃ + HCl",
     before: { color: null, name: "无色" },
-    after: { color: null, name: "无色" },
+    after: { color: "#f4f7fa", name: "充满白烟" },
     mode: "static",
     mist: "white",
     note: "两瓶口靠近，立即产生大量白烟",
@@ -1757,6 +1762,7 @@ function buildGasJar(r: ChemicalReaction, base: Base): GasJarPlan {
     condensateLabel: spec.condensateLabel ?? null,
     deposit: spec.deposit ?? null,
     initialSolid: spec.initialSolid ?? null,
+    initialLiquid: spec.initialLiquid ?? null,
     liquidResidue: spec.liquidResidue ?? null,
     plume: spec.plume ?? null,
     catalystLabel: spec.catalystLabel ?? null,
